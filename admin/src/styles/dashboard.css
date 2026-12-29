@@ -1,0 +1,135 @@
+body.admin{display:block;padding:0;background:#f5f8fa;color:#142640;font:14px "Segoe UI",Arial,sans-serif;--line:#e3e9ef;--muted:#64748b;--accent:#078553}
+.admin:before{display:none}
+.admin main{width:100%;padding:0;text-align:left;background:none;box-shadow:none}
+.admin button,.admin select{font:inherit;font-weight:500;cursor:pointer;color:inherit}
+.admin button{padding:0}
+.admin button:hover{color:var(--accent)}
+.admin button:disabled{opacity:.45;cursor:default}
+.admin select,.admin .outline,.admin .solid,.admin .danger,.admin input{border:1px solid #dce3e9;background:white;border-radius:9px;padding:10px 14px;font-size:13px}
+.admin select{padding:9px}
+.admin input:focus,.admin select:focus{outline:2px solid var(--accent)}
+.admin .solid{background:var(--accent);color:white;border-color:transparent;font-weight:600}
+.admin .solid:hover{background:#056840}
+.admin .outline:hover{background:#effbf4}
+.admin .danger{color:#be3943}
+.admin h2,.admin h3{margin:0;font-size:17px;letter-spacing:-.4px}
+.admin h1{font-size:28px;letter-spacing:-.85px}
+.admin small,.trend{font-size:12px;color:var(--muted)}
+.admin aside{position:fixed;background:white;inset:0 auto 0 0;width:222px;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 16px 20px;z-index:5;overflow:auto}
+.admin aside img{width:162px;margin:0 auto 22px}
+.admin nav button,.admin .logout{width:100%;border-radius:10px;margin-bottom:5px;color:#53647a}
+.admin .navItem{display:flex;align-items:center;width:100%;gap:13px;padding:13px 15px;font-weight:550}
+.admin nav button:hover,.admin nav .selected{background:#e6f7ee;color:#067c4d}
+.admin nav .selected{box-shadow:inset 3px 0 #099559}
+.admin em{font:600 12px "Segoe UI";background:#fff1da;color:#a75c00;padding:2px 7px;border-radius:6px;margin-left:auto}
+.admin .logout{margin-top:auto}
+.admin .workspace{margin-left:222px}
+.admin header,.admin .row,.title,.controls,.inline,.metricTop,.trend,.application,.toolbar,.pager,.detail,.notice{display:flex;align-items:center;gap:10px}
+.admin header{height:73px;background:white;border-bottom:1px solid var(--line);padding:0 3%;font-weight:600}
+.admin header .inline{color:#465875}
+.admin header svg{color:var(--accent)}
+.admin .badge{margin-left:auto;font-size:12px;background:#f1f5f9;color:#53647a;border-radius:20px;padding:5px 11px}
+.admin .avatar,.symbol,.hole,.ring,.ringWrap{display:grid;place-items:center}
+.avatar{background:#dff7eb;color:#03794a;border-radius:50%;width:36px;height:36px;margin-left:12px}
+.admin .hamburger{display:none}
+.content{padding:27px 3% 40px;max-width:1590px;margin:auto}
+.title,.admin .row,.detail,.notice{justify-content:space-between}
+.title{margin-bottom:24px}
+.controls,.title,.toolbar{flex-wrap:wrap}
+.admin .period{display:flex;align-items:center;margin:0;border-radius:9px;background:white;border:1px solid #dce3e9;padding-left:12px}
+.admin .period select{border:0;padding:10px}
+.period svg,.inline svg{width:17px;height:17px}
+.stack,.metrics,.charts,.lower{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.charts,.lower{grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr)}
+.panel{min-width:0;border:1px solid var(--line);background:white;border-radius:16px;box-shadow:0 2px 4px #152e4904;padding:21px}
+.metric{padding:18px 20px}
+.metricTop{font-size:13px;color:#506079;font-weight:600}
+.symbol{border-radius:11px;width:37px;height:37px;flex:none}
+.green,.admin .notice{background:#e3f8ee;color:#078553}
+.blue{background:#e8efff;color:#3369da}
+.purple{background:#f0ebff;color:#7847da}
+.orange{background:#fff2de;color:#d28011}
+.metric strong,.chartValue{display:block;font-weight:700;letter-spacing:-.7px;font-size:27px;margin:12px 0 6px}
+.trend{gap:6px;flex-wrap:wrap}
+.trend b{color:#068154}
+.trend .down{color:#c84b52}
+.admin .row{flex-wrap:wrap;margin-bottom:18px}
+.revenue .row{margin-bottom:12px}
+.chartValue{font-size:22px}
+.chartValue small{margin-left:10px;font-weight:400;letter-spacing:0}
+.plot{position:relative;margin:32px 21px 29px 50px;height:182px}
+.gridline{border-top:1px dashed #e3e9ef;position:absolute;width:100%}
+.gridline span,.axis{font-size:11px;color:#64748b}
+.gridline span{position:absolute;right:102%;top:-9px}
+.plot svg{position:absolute;width:100%;height:100%;stroke:none;overflow:visible}
+.axis{position:absolute;top:106%;width:100%;display:flex;justify-content:space-between}
+.point{position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:white;border:2px solid #07985f}
+.point span{display:none;position:absolute;bottom:16px;background:#152940;color:white;white-space:nowrap;padding:7px;font-size:12px;border-radius:6px}
+.point:hover,.point:focus{z-index:2}
+.point:hover span,.point:focus span{display:block}
+.ring{width:164px;height:164px;border-radius:50%;margin:3px auto 20px}
+.hole{border-radius:50%;background:white;width:121px;height:121px;align-content:center}
+.hole strong{font-size:25px;letter-spacing:-.6px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
+.sport{display:flex;align-items:center;gap:6px;font-size:12px}
+.sport i{width:9px;height:9px;border-radius:50%}
+.sport b{margin-left:auto}
+.admin .link{font-size:13px;color:var(--accent);font-weight:600}
+.admin .link .inline{gap:5px}
+.scroll{overflow:auto}
+.admin table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:13px}
+.admin th{color:var(--muted);font-weight:600;background:#f6f8fa;font-size:12px}
+.admin th,.admin td{padding:12px 10px}
+.admin td,.application,.detail{border-bottom:1px solid #edf0f4}
+.cell{display:grid;gap:4px}
+.cell b,.admin header b{font-weight:600}
+.application,.detail{padding:15px 0}
+.application button,.pager button:first-of-type{margin-left:auto}
+.admin .application button{font-size:12px;color:var(--accent);padding:7px 10px}
+.pill{display:inline-block;font-size:12px;font-weight:600;background:#e1f8ee;color:#057649;padding:4px 10px;border-radius:20px}
+.Pending,.Partial{background:#fff3da;color:#9b5a00}
+.Cancelled,.Suspended,.Rejected{background:#ffebee;color:#b32d45}
+.toolbar{margin-bottom:18px}
+.toolbar input{max-width:360px}
+.pager{margin-top:15px;font-size:13px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.admin dialog{width:min(410px,94%);border:none;border-radius:18px;padding:25px;color:inherit}
+.admin dialog::backdrop,.admin .overlay{background:#0d213e66}
+.admin dialog h3{margin:24px 0 10px}
+.admin dialog small{display:block;margin:18px 0}
+.admin dialog .controls{justify-content:flex-end}
+.notice{padding:12px 16px;border-radius:10px;margin-bottom:16px}
+.settings .solid{margin-top:20px}
+@media(max-width:1200px){
+.admin aside{width:190px;padding-inline:10px}.admin .workspace{margin-left:190px}
+.panel{padding:16px}.metrics,.charts,.lower,.stack{gap:12px}.metric strong{font-size:23px}
+.legend{gap:9px}.metricTop{font-size:12px;gap:6px}
+}
+@media(max-width:1060px){
+.admin aside{display:none}.admin aside.open{display:flex;width:225px}.admin .workspace{margin:0}
+.admin .hamburger{display:flex;padding:6px}.admin .overlay{position:fixed;inset:0;z-index:4;width:100%}
+}
+@media(max-width:820px){
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.charts,.lower{grid-template-columns:minmax(0,1fr)}
+.admin header{height:60px}.content{padding:20px 14px}.admin h1{font-size:24px}
+.legend{gap:12px 22px}.admin .row select{max-width:155px}
+}
+@media(max-width:520px){
+.admin header b{display:none}.avatar{margin-left:0}.title{margin-bottom:16px}
+.metric{padding:12px}.metricTop{align-items:flex-start;flex-direction:column}
+.metric strong{font-size:20px}.metric small,.trend{font-size:11px}
+.admin .solid,.admin .period select{font-size:12px;padding:9px}
+.axis{font-size:10px;white-space:nowrap}.axis span:nth-child(even):not(:last-child){display:none}
+.plot{margin:26px 8px 28px 40px;height:152px}
+.admin h2{font-size:16px}.admin .row select{max-width:128px;font-size:12px}
+.admin .application .symbol{display:none}.pager{flex-wrap:wrap}.admin .legend{gap:10px}
+}
+.breakdown{max-height:340px;overflow:auto}
+@media(max-width:520px){
+.admin .revenue .row select{max-width:100%;width:100%}
+.admin .plot .point span{max-width:130px;white-space:normal}
+.admin .metric strong{font-size:clamp(16px,5vw,20px)}
+}
+.admin dialog .detail{flex-wrap:wrap}
