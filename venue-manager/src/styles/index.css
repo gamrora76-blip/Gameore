@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background: radial-gradient(circle at top left,#def2e9,transparent 50%),#f2f5f6;
+    font-family: "Segoe UI", sans-serif;
+    color: #091c3d;
+  }
+  #root { @apply grid min-h-dvh place-items-center p-3 md:p-8; }
+  small { @apply text-[11px] font-bold uppercase tracking-[.17em]; }
+  a { @apply text-green-700 hover:underline; }
+  button { @apply cursor-pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-green-600; }
+}
+
+@layer components {
+  .field { @apply mt-2 block h-14 w-full rounded-xl border border-gray-200 px-4 text-base font-normal; }
+  aside {
+    background: radial-gradient(ellipse at 90% 90%,#033f43,transparent 44%),linear-gradient(145deg,#0a285b,#061839);
+  }
+}
+.orbit { position: relative; margin: 0 auto 16px; width: 86px }
+.orbit b {
+  display: grid;
+  place-items: center;
+  height: 86px;
+  font-size: 34px;
+  color: white;
+  background: linear-gradient(140deg,#22cf50,#008233);
+  box-shadow: inset 0 0 0 1px #ffffff55,0 0 50px #00bf4429;
+  border-radius: 100%;
+}
+.orbit i,.orbit::before,.orbit::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 218px;
+  height: 76px;
+  border: 1px solid #5ce1bb35;
+  border-radius: 50%;
+  transform: translate(-50%,-50%) rotate(-30deg);
+}
+.orbit i+i { width: 310px; height: 105px; opacity: .55 }
+.orbit::before,.orbit::after { width: 580px; height: 580px; top: 200%; left: 250%; opacity: .45 }
+.orbit::after { width: 470px; height: 470px; top: 220% }
+
