@@ -9,8 +9,13 @@ export function normalize(value) {
 
 export const sessionHash = req => digest(req.headers.cookie?.match(/(?:^|;\s*)session=([a-f0-9]{64})(?:;|$)/)?.[1] ?? '')
 
+export function adminPhones(env) {
+  if (env.MSG91_TEST_MODE === 'true') return new Set()
+  return new Set((env.ADMIN_PHONES || '').split(',').map(normalize).filter(Boolean))
+}
+
 export function authenticate(users, env) {
-  const admins = new Set((env.ADMIN_PHONES || '').split(',').map(normalize).filter(Boolean))
+  const admins = adminPhones(env)
   return async (req, res, next) => {
     const user = await users.findOne({ 'session.hash': sessionHash(req), 'session.expires': { $gt: new Date() } })
     if (!user) return res.status(401).json({ error: 'Log in first.' })
@@ -18,7 +23,7 @@ export function authenticate(users, env) {
     req.user = {
       name: user.name,
       phone: user.phone ?? user._id,
-      isAdmin: live && admins.has(user._id),
+      isAdmin: admins.has(user._id),
       isVenueManager: user.role === 'venue-manager' && (live || user._id.startsWith('manager:'))
     }
     next()

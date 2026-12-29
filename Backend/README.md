@@ -46,3 +46,15 @@ New manager accounts use manager: followed by the normalized phone as the MongoD
 key. They are separate from customer accounts and share the browser session cookie.
 Verified signup creates a manager profile without assigning any venues or admin
 privileges. In test mode, manager signup uses demo_users and a visible test OTP.
+
+## Admin portal
+
+Run `npm --prefix admin ci` and `npm --prefix admin run build` from the repository root.
+Start the shared server and visit http://127.0.0.1:3000/admin/.
+For frontend development, `npm --prefix admin run dev` watches the source and rebuilds
+the bundle served by Express. Reload the page after editing.
+
+Only numbers listed in ADMIN_PHONES can use admin signup or login. Existing
+customer accounts with authorized numbers can log in directly. Test OTP mode
+disables admin access. The portal uses POST /api/admin/auth/otp, /verify and
+/logout under the same prefix, and GET /api/admin/me to restore the session.

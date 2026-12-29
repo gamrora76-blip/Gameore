@@ -3,12 +3,14 @@ import { Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { randomBytes, randomInt } from 'node:crypto'
 import { createWidget } from './msg91.js'
-import { digest, normalize, sessionHash } from './session.js'
+import { adminPhones, digest, normalize, sessionHash } from './session.js'
 
 const token = () => randomBytes(32).toString('hex')
 const lifetime = 86400000
 
-export function authRoutes(users, env, transport, manager = false) {
+export function authRoutes(users, env, transport, portal = 'customer') {
+  const manager = portal === 'venue-manager'
+  const admins = adminPhones(env)
   const router = Router()
   const widget = createWidget(env, transport)
   const demo = env.MSG91_TEST_MODE === 'true'
@@ -30,6 +32,9 @@ export function authRoutes(users, env, transport, manager = false) {
         (signup && (typeof name !== 'string' || !name.trim() || name.length > 100))) {
       return res.status(400).json({ error: 'Check your phone number and account details.' })
     }
+    if (portal === 'admin' && !admins.has(key)) {
+      return res.status(403).json({ error: demo ? 'Admin access requires live OTP verification.' : 'This number is not authorized for admin access.' })
+    }
     const accountId = manager ? 'manager:' + key : key
     const exists = await users.findOne({ _id: accountId })
     const credentials = manager ? await managerCredentials(exists, mode, password) : {}
@@ -44,11 +49,12 @@ export function authRoutes(users, env, transport, manager = false) {
     for (const [previous, item] of pending) {
       if (item.phone === key || item.expires <= Date.now()) pending.delete(previous)
     }
+    const expires = Date.now() + 300000
     pending.set(id, { phone: key, accountId, credentials, previousHash: exists?.passwordHash,
       duration: manager && remember === true && mode === 'login' ? 30 * lifetime : lifetime,
       name: signup ? name.trim() : null, code, reqId,
-      expires: Date.now() + 300000, attempts: 5 })
-    res.json({ id, demoCode: code })
+      expires, attempts: 5 })
+    res.json({ id, expires, demoCode: code })
   })
 
   router.post('/verify', async (req, res) => {

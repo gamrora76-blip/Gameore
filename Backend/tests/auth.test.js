@@ -40,10 +40,30 @@ test(demo ? 'demo authentication' : 'MSG91 authentication', async t => {
       body: JSON.stringify(body)
     })
     assert.equal(res.status, status)
-    if (path === 'verify' && res.ok) cookie = res.headers.get('set-cookie').split(';')[0]
+    if (path.endsWith('verify') && res.ok) cookie = res.headers.get('set-cookie').split(';')[0]
     if (status !== 204) return res.json()
   }
   const details = { phone: '9876543210', name: 'Sam', signup: true }
+  await api('admin/auth/otp', { ...details, phone: '8765432109', isAdmin: true }, 403)
+  if (demo) {
+    await api('admin/auth/otp', details, 403)
+  } else {
+    const challenge = await api('admin/auth/otp', details)
+    assert.ok(challenge.expires > Date.now())
+    assert.equal(challenge.demoCode, undefined)
+    const proof = { id: challenge.id, code: '123456' }
+    await api('auth/verify', proof, 400)
+    await api('admin/auth/verify', { ...proof, code: '000000' }, 400)
+    await api('admin/auth/verify', proof)
+    assert.equal((await api('admin/me')).isAdmin, true)
+    await api('admin/auth/logout', {}, 204)
+    await api('admin/me', undefined, 401)
+    const login = await api('admin/auth/otp', { phone: details.phone, signup: false })
+    await api('admin/auth/verify', { id: login.id, code: '123456' })
+    assert.equal((await api('admin/me')).name, 'Sam')
+    await api('admin/auth/logout', {}, 204)
+    user = undefined
+  }
   const issue = async () => {
     const { id, demoCode } = await api('otp', details)
     assert.equal(Boolean(demoCode), demo)

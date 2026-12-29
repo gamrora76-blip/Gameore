@@ -24,11 +24,15 @@ export function createApp(users, env, transport = fetch, isReady = () => true) {
   app.use('/api', auth)
   app.get('/api/me', signedIn, (req, res) => res.json(req.user))
   app.use('/api/customer', signedIn, customer)
+  app.use('/api/admin/auth', authRoutes(users, env, transport, 'admin'))
   app.use('/api/admin', signedIn, admin)
-  app.use('/api/venue-manager/auth', authRoutes(users, env, transport, true))
+  app.use('/api/venue-manager/auth', authRoutes(users, env, transport, 'venue-manager'))
   app.use('/api/venue-manager', signedIn, manager)
   app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown endpoint.' }))
 
+  const adminRoot = fileURLToPath(new URL('../../admin/public/', import.meta.url))
+  app.use('/admin', express.static(adminRoot))
+  app.get(['/admin/login', '/admin/signup'], (req, res) => res.sendFile('index.html', { root: adminRoot }))
   app.use('/venue-manager', express.static(fileURLToPath(new URL('../../venue-manager/dist/', import.meta.url))))
   app.use(express.static(fileURLToPath(new URL('../../customer/dist/', import.meta.url))))
   app.use((err, req, res, next) => {

@@ -1,5 +1,4 @@
 import { context } from 'esbuild'
 const build = await context({entryPoints:['src.js'], bundle:true, outfile:'public/app.js'})
-await build.serve({servedir:'public', fallback:'public/index.html', host:'127.0.0.1', port:5173})
-console.log('http://127.0.0.1:5173')
-
+await build.watch()
+console.log('Watching admin files. Open http://127.0.0.1:3000/admin/ with the shared backend running.')
