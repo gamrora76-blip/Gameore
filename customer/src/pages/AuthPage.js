@@ -1,34 +1,20 @@
-import { createElement as h, useState, useEffect } from 'react'
-import { createRoot } from 'react-dom/client'
-import { Phone, User, KeyRound, ArrowRight, CircleCheck } from 'lucide-react'
-import emblem from './cricket.png'
-import logo from './gameora.png'
-import './style.css'
+import { createElement as h, useState } from 'react'
+import { Phone, User, KeyRound, ArrowRight } from 'lucide-react'
+import Field from '../components/Field.js'
+import logo from '../assets/gameora.png'
 
-function Field({ label, icon, id, ...props }) {
-  return h('div', { className: 'field' },
-    h('label', { htmlFor: id }, label),
-    h('div', { className: 'input' },
-      h(icon, { size: 19, 'aria-hidden': true }),
-      h('input', { id, required: true, ...props })
-    )
-  )
-}
-
-function AuthForm({ signup }) {
+export default function AuthPage({ signup, onVerified }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
   const [entry, setEntry] = useState('')
   const [error, setError] = useState('')
-  const [verified, setVerified] = useState(false)
   const action = signup ? 'Sign up' : 'Log in'
 
   function reset(nextCode = '') {
     setCode(nextCode)
     setEntry('')
     setError('')
-    setVerified(false)
   }
 
   function issueCode() {
@@ -51,7 +37,7 @@ function AuthForm({ signup }) {
       setError('Incorrect OTP. Try again or request a new code.')
     } else {
       setError('')
-      setVerified(true)
+      onVerified(name.trim() || 'Player')
     }
   }
 
@@ -79,16 +65,9 @@ function AuthForm({ signup }) {
     )
   )
 
-  const success = h('div', { role: 'status' },
-    h(CircleCheck, { size: 48, color: '#007b38' }),
-    h('h1', null, 'OTP verified'),
-    h('p', null, signup ? 'Demo complete. No account was created.' : 'Demo complete. No login session was started.'),
-    h('button', { type: 'button', className: 'primary', onClick: () => reset() }, 'Start again')
-  )
-
   return h('div', { className: 'auth' },
     h('img', { className: 'brand', src: logo, alt: 'Gameora - Discover. Book. Play.' }),
-    verified ? success : h('form', { onSubmit: submit, onInput: () => setError('') },
+    h('form', { onSubmit: submit, onInput: () => setError('') },
       code ? verification : details,
       error && h('div', { role: 'alert' }, error),
       h('button', { type: 'submit', className: 'primary' },
@@ -98,25 +77,4 @@ function AuthForm({ signup }) {
       h('a', { href: signup ? '#login' : '#signup' }, signup ? 'Log in' : 'Sign up'))
   )
 }
-
-function App() {
-  const [signup, setSignup] = useState(location.hash === '#signup')
-  useEffect(() => {
-    const navigate = () => setSignup(location.hash === '#signup')
-    window.addEventListener('hashchange', navigate)
-    return () => window.removeEventListener('hashchange', navigate)
-  }, [])
-  useEffect(() => {
-    document.title = (signup ? 'Sign up' : 'Log in') + ' | Gameora'
-  }, [signup])
-
-  return h('main', null,
-    h('aside', null,
-      h('img', { src: emblem, alt: '' })),
-    h('section', null, h(AuthForm, { key: String(signup), signup }))
-  )
-}
-
-createRoot(document.getElementById('root')).render(h(App))
-
 

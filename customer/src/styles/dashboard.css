@@ -1,0 +1,75 @@
+.dash { min-height:100svh; background:#f5f8fa; color:#071e43; padding-bottom:30px }
+.dash .wrap { width:min(1160px,92%); margin:auto }
+.dash header { background:white; border-bottom:1px solid #e2e9ef }
+.dash .spread,.dash nav,.account,.hero div,.hero label,.sports,.filters,.info b,.location { display:flex; align-items:center; gap:8px }
+.dash .spread { justify-content:space-between }
+.dash header img { width:162px; height:60px; object-fit:cover; object-position:center 28% }
+.dash button,.dash select { font:600 14px "Segoe UI",sans-serif; gap:7px; border-radius:10px; padding:11px 15px }
+.dash button:hover { color:#006d34; background:#e7f7ec }
+.dash nav button { height:80px; border-radius:0; border-bottom:3px solid transparent; color:#526177 }
+.dash nav button[aria-pressed=true] { color:#00783c; border-color:#008842 }
+.account b { display:grid; place-items:center; background:#dbf8e6; color:#006f36; border-radius:50%; width:36px; height:36px }
+.account strong { max-width:125px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.dash .content { padding-top:28px }
+.hero { border-radius:23px; padding:40px 4%; color:white; background:linear-gradient(90deg,#051939 8%,#081e46 33%,transparent 78%),url('../assets/stadium.svg') right center/auto 100% no-repeat,#081e46 }
+.hero div { font-weight:600; font-size:14px }
+.hero h1 { margin:10px 0 24px; font-size:clamp(32px,4vw,54px); letter-spacing:-.045em }
+.hero span { color:#77f49e }
+.hero label { width:min(460px,100%); background:white; color:#58697e; border-radius:12px; padding:0 17px }
+.hero label:focus-within { outline:3px solid #54e895 }
+.hero input { font:400 16px "Segoe UI",sans-serif }
+.sports { margin:24px 0 30px; flex-wrap:wrap }
+.dash .sports button,.heading button,.filters select,.dash dialog select { border:1px solid #dbe3e9; background:white; border-radius:24px; padding:11px 20px; color:#364861 }
+.dash .sports button:hover,.heading button:hover { border-color:#008040 }
+.dash .sports button[aria-pressed=true],.dash .solid { background:#00793d; color:white; border-color:#00793d }
+.dash .solid:hover { background:#00582e; color:white }
+.dash h2,.dash h3 { margin:0; letter-spacing:-.035em }
+.dash h2 { font-size:26px }
+.dash h3 { font-size:20px }
+.dash .heading { margin-bottom:18px }
+.dash .heading button { border-radius:10px; padding:10px 16px }
+.filters { flex-wrap:wrap; margin-bottom:20px; gap:14px; align-items:end }
+.dash select { display:block; margin-top:5px }
+.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px }
+.dash article,.dash .filters,.empty { background:white; border:1px solid #e1e9ee; border-radius:18px; overflow:hidden; box-shadow:0 4px 14px #07214106 }
+.court { position:relative; height:164px }
+.court>svg { width:100%; height:100% }
+.court span,.court button { position:absolute; top:14px; border-radius:24px; background:white; box-shadow:0 2px 8px #00194720 }
+.court span { left:14px; font-size:13px; font-weight:600; padding:5px 13px }
+.dash .court button { right:14px; padding:9px; border-radius:50% }
+.court button[aria-pressed=true] { color:#d52852 }
+.info,.filters,.plan,.empty { padding:20px }
+.info b { font-size:14px; gap:4px }
+.location,.rate span,.dash .note { color:#5d6d80; font-size:14px; font-weight:400 }
+.location { margin-top:5px; gap:4px }
+.rate { border-top:1px solid #e5ebef; margin-top:17px; padding-top:14px; flex-wrap:wrap }
+.rate button,.filters button,.plan button,.empty button { color:#00773a; padding:7px 0 }
+.dash .note { text-align:center; margin:26px auto }
+.plan { flex-wrap:wrap; margin-bottom:14px }
+.dash dialog { width:min(440px,94%); border:0; color:inherit; border-radius:20px; padding:26px }
+.dash dialog::backdrop { background:#021532a8 }
+.dash dialog select,.dash dialog .solid { width:100%; border-radius:10px; margin-bottom:20px }
+.dash dialog p { font-size:15px; margin:8px 0 20px }
+.dash dialog .sports { margin:12px 0 20px }
+.dash button:disabled { opacity:.45; cursor:not-allowed }
+.sports button:disabled { text-decoration:line-through }
+@media(max-width:980px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .account strong { display:none }
+  .hero { background-size:cover,auto 100%; background-position:center,70% center }
+}
+@media(max-width:720px) {
+  .dash header .wrap { flex-wrap:wrap; gap:0 }
+  .dash header img { width:135px }
+  .dash nav { order:3; justify-content:space-around; width:100%; gap:0 }
+  .dash nav button { height:48px; padding:8px }
+  .dash .content { padding-top:16px }
+  .hero { padding:24px 16px; background-position:center,77% center; background-image:linear-gradient(90deg,#041838eb,#071e4370),url('../assets/stadium.svg') }
+  .hero h1 { max-width:240px; font-size:36px }
+  .dash .sports button { padding:9px 13px }
+  .sports { margin:18px 0 }
+  .dash h2 { font-size:22px }
+  .grid { grid-template-columns:1fr }
+  .plan { flex-direction:column; align-items:start }
+  .hero input { font-size:14px }
+}

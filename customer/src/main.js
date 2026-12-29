@@ -1,0 +1,6 @@
+import { createElement as h } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.js'
+import './styles/style.css'
+
+createRoot(document.getElementById('root')).render(h(App))
