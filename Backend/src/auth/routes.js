@@ -1,3 +1,4 @@
+import { managerCredentials } from '../venue-manager/credentials.js'
 import { Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { randomBytes, randomInt } from 'node:crypto'
@@ -7,7 +8,7 @@ import { digest, normalize, sessionHash } from './session.js'
 const token = () => randomBytes(32).toString('hex')
 const lifetime = 86400000
 
-export function authRoutes(users, env, transport) {
+export function authRoutes(users, env, transport, manager = false) {
   const router = Router()
   const widget = createWidget(env, transport)
   const demo = env.MSG91_TEST_MODE === 'true'
@@ -19,14 +20,21 @@ export function authRoutes(users, env, transport) {
     message: { error: 'Too many requests. Try again in a minute.' }
   })
   router.post('/otp', limit, async (req, res) => {
-    const { phone, name, signup } = req.body ?? {}
+    const { phone, name, mode, password, remember } = req.body ?? {}
+    if (manager && !['signup', 'login', 'reset'].includes(mode)) {
+      return res.status(400).json({ error: 'Invalid authentication mode.' })
+    }
+    const signup = manager ? mode === 'signup' : req.body?.signup
     const key = normalize(phone)
     if (!key || typeof signup !== 'boolean' ||
         (signup && (typeof name !== 'string' || !name.trim() || name.length > 100))) {
       return res.status(400).json({ error: 'Check your phone number and account details.' })
     }
-    const exists = await users.findOne({ _id: key }, { projection: { _id: 1 } })
-    if (signup === Boolean(exists)) {
+    const accountId = manager ? 'manager:' + key : key
+    const exists = await users.findOne({ _id: accountId })
+    const credentials = manager ? await managerCredentials(exists, mode, password) : {}
+    if (credentials.error) return res.status(400).json(credentials)
+    if (!manager && signup === Boolean(exists)) {
       return res.status(409).json({ error: signup ? 'Account already exists. Log in instead.' : 'Sign up first.' })
     }
     const id = token()
@@ -36,7 +44,9 @@ export function authRoutes(users, env, transport) {
     for (const [previous, item] of pending) {
       if (item.phone === key || item.expires <= Date.now()) pending.delete(previous)
     }
-    pending.set(id, { phone: key, name: signup ? name.trim() : null, code, reqId,
+    pending.set(id, { phone: key, accountId, credentials, previousHash: exists?.passwordHash,
+      duration: manager && remember === true && mode === 'login' ? 30 * lifetime : lifetime,
+      name: signup ? name.trim() : null, code, reqId,
       expires: Date.now() + 300000, attempts: 5 })
     res.json({ id, demoCode: code })
   })
@@ -56,14 +66,17 @@ export function authRoutes(users, env, transport) {
       }
       pending.delete(id)
       const value = token()
-      const session = { hash: digest(value), expires: new Date(Date.now() + lifetime) }
+      const session = { hash: digest(value), expires: new Date(Date.now() + item.duration) }
       if (item.name) {
-        await users.insertOne({ _id: item.phone, name: item.name, session })
+        const profile = manager ? { role: 'venue-manager', phone: item.phone, ...item.credentials } : {}
+        await users.insertOne({ _id: item.accountId, name: item.name, session, ...profile })
       } else {
-        const result = await users.updateOne({ _id: item.phone }, { $set: { session } })
+        const filter = { _id: item.accountId }
+        if (manager) Object.assign(filter, { role: 'venue-manager', passwordHash: item.previousHash })
+        const result = await users.updateOne(filter, { $set: { session, ...item.credentials } })
         if (!result.matchedCount) return invalid()
       }
-      res.cookie('session', value, { httpOnly: true, sameSite: 'lax', secure: env.NODE_ENV === 'production', maxAge: lifetime })
+      res.cookie('session', value, { httpOnly: true, sameSite: 'lax', secure: env.NODE_ENV === 'production', maxAge: item.duration })
       res.json({ verified: true })
     } finally {
       item.busy = false

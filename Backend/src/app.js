@@ -25,9 +25,11 @@ export function createApp(users, env, transport = fetch, isReady = () => true) {
   app.get('/api/me', signedIn, (req, res) => res.json(req.user))
   app.use('/api/customer', signedIn, customer)
   app.use('/api/admin', signedIn, admin)
+  app.use('/api/venue-manager/auth', authRoutes(users, env, transport, true))
   app.use('/api/venue-manager', signedIn, manager)
   app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown endpoint.' }))
 
+  app.use('/venue-manager', express.static(fileURLToPath(new URL('../../venue-manager/dist/', import.meta.url))))
   app.use(express.static(fileURLToPath(new URL('../../customer/dist/', import.meta.url))))
   app.use((err, req, res, next) => {
     if (err.status === 400 || err.status === 413) return res.status(err.status).json({ error: 'Invalid request.' })

@@ -17,9 +17,9 @@ export function authenticate(users, env) {
     const live = env.MSG91_TEST_MODE !== 'true'
     req.user = {
       name: user.name,
-      phone: user._id,
+      phone: user.phone ?? user._id,
       isAdmin: live && admins.has(user._id),
-      isVenueManager: live && user.role === 'venue-manager'
+      isVenueManager: user.role === 'venue-manager' && (live || user._id.startsWith('manager:'))
     }
     next()
   }

@@ -29,3 +29,20 @@ server.js starts the service. src/config/database.js connects to MongoDB.
 src/app.js mounts the shared src/auth routes and the customer, admin and
 venue-manager routers. Add role-specific endpoints to their respective
 src folders. Manager operations on venues must also check venue ownership.
+
+## Venue manager authentication
+
+Build with `npm --prefix venue-manager run build` from the repository root and open
+http://127.0.0.1:3000/venue-manager/ after starting Express. For development,
+run `npm --prefix venue-manager run dev` alongside Express.
+
+POST /api/venue-manager/auth/otp accepts mode (signup, login or reset), phone
+and password. Include name for signup, the new password for reset and optional
+remember=true for a 30-day login. Other sessions expire in 24 hours.
+POST /api/venue-manager/auth/verify accepts id and code. POST /api/venue-manager/auth/logout
+accepts an empty JSON object. GET /api/venue-manager/me restores the profile.
+
+New manager accounts use manager: followed by the normalized phone as the MongoDB
+key. They are separate from customer accounts and share the browser session cookie.
+Verified signup creates a manager profile without assigning any venues or admin
+privileges. In test mode, manager signup uses demo_users and a visible test OTP.
