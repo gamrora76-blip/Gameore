@@ -9,7 +9,7 @@ export default function PasswordField({ signup }) {
         {!signup && <a href="#reset">Forgot password?</a>}
       </div>
       <div className="relative">
-        <input id="password" className="field pr-14" required
+        <input id="password" name="password" maxLength={128} className="field pr-14" required
           type={visible ? 'text' : 'password'}
           autoComplete={signup ? 'new-password' : 'current-password'}
           minLength={signup ? 8 : 1}
