@@ -1,0 +1,49 @@
+* { box-sizing: border-box }
+body { font: 16px/1.5 "Segoe UI", Arial, sans-serif; color: #001947 }
+main { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; padding: 20px }
+aside, section { display: grid; place-items: center }
+aside {
+  position: relative; overflow: hidden; border-radius: 26px;
+  background: radial-gradient(circle at 50% 46%, #fafffa, #d6f7df 72%, #bcf0cc);
+}
+aside::before, aside::after {
+  content: ""; position: absolute; width: 83%; aspect-ratio: 1;
+  border: 2px solid #ffffffab; border-radius: 50%;
+}
+aside::after { width: 102%; box-shadow: 0 0 0 40px #ffffff30 }
+aside img { position: relative; z-index: 1; width: min(77%, 66vh); }
+section { padding: 36px 8%; grid-template-columns: 100% }
+.brand { display: block; width: min(72%, 258px); aspect-ratio: 3; object-fit: cover; object-position: center 28%; margin: 0 auto 34px }
+.auth { width: min(100%, 410px); min-width: 0 }
+h1 { font-size: clamp(32px, 3.2vw, 44px); line-height: 1.15; letter-spacing: -.05em; margin: 0 }
+p, footer { color: #696775 }
+p { margin: 10px 0 34px }
+.field { margin-top: 21px }
+label, a { font-size: 14px; font-weight: 600 }
+.input { display: flex; align-items: center; gap: 12px; border: 1px solid #d7d5de; padding: 0 5px 0 16px; color: #807e8c; border-radius: 12px; margin-top: 8px }
+.input:focus-within { border-color: #00883e; box-shadow: 0 0 0 3px #dcf9e5 }
+input { flex: 1; min-width: 0; height: 52px; font: inherit; border: none; outline: none; color: #001947 }
+input::placeholder { color: #858290 }
+button { cursor: pointer; border: none; background: transparent; color: inherit; padding: 11px; display: flex; align-items: center; justify-content: center }
+button:hover { color: #001947 }
+a { color: #007532; text-decoration: none }
+a:hover { text-decoration: underline }
+.primary { margin-top: 26px; width: 100%; height: 54px; border-radius: 12px; font: inherit; font-weight: 600; gap: 10px; color: white; background: #007b38 }
+.primary:hover { background: #005b2a; color: white }
+footer { margin-top: 28px; text-align: center; font-size: 15px }
+footer a { font-size: inherit }
+@media(max-width: 760px) {
+  main { display: block; padding: 12px }
+  aside { display: none }
+  .brand { width: min(72%, 222px); margin-bottom: 32px }
+  section { padding: 32px 12px; min-height: calc(100svh - 24px); background: linear-gradient(#edfdf1, white 17%); border-radius: 18px }
+  p { margin-bottom: 24px }
+}
+small { display: block; margin-top: 12px; color: #696775 }
+.demo { background: #e6f9ec; color: #00652d; padding: 14px; border-radius: 12px; text-align: center }
+.demo strong { letter-spacing: .16em; font-size: 20px }
+.options { display: flex; justify-content: space-between }
+.options button { padding: 14px 0 0; color: #007532; font: 600 14px "Segoe UI", sans-serif }
+.options button:hover { text-decoration: underline }
+[role=alert] { margin-top: 14px; font-size: 14px; color: #b22536 }
+
