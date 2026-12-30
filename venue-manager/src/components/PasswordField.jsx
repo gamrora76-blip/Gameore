@@ -9,10 +9,10 @@ export default function PasswordField({ signup }) {
         {!signup && <a href="#reset">Forgot password?</a>}
       </div>
       <div className="relative">
-        <input id="password" className="field pr-14" required
+        <input id="password" name="password" className="field pr-14" required
           type={visible ? 'text' : 'password'}
           autoComplete={signup ? 'new-password' : 'current-password'}
-          minLength={signup ? 8 : 1}
+          minLength={8} maxLength={128}
           placeholder={signup ? 'At least 8 characters' : 'Enter your password'} />
         <button type="button" className="absolute inset-y-0 right-0 grid w-14 place-items-center text-slate-500"
           aria-label={visible ? 'Hide password' : 'Show password'}

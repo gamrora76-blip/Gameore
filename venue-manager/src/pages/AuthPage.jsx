@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import PasswordField from '../components/PasswordField'
 
 const pages = {
@@ -10,12 +10,47 @@ const pages = {
 export default function AuthPage({ mode }) {
   const [heading, intro, action] = pages[mode]
   const [notice, setNotice] = useState('')
+  const [challenge, setChallenge] = useState(null)
+  const [busy, setBusy] = useState(false)
   const signup = mode === 'signup'
   const reset = mode === 'reset'
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    setNotice('SMS verification is not connected yet. No OTP was sent.')
+    if (busy) return
+    if (reset) {
+      setNotice('SMS verification is not connected yet. No OTP was sent.')
+      return
+    }
+    const fields = new FormData(event.currentTarget)
+    const body = challenge
+      ? { id: challenge.id, code: fields.get('code') }
+      : { mode, phone: fields.get('phone'), password: fields.get('password'),
+          name: fields.get('name'), remember: fields.has('remember') }
+    setBusy(true)
+    setNotice('')
+    try {
+      const response = await fetch('/api/venue-manager/auth/' + (challenge ? 'verify' : 'otp'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(20000),
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        setNotice(result.error || 'Please try again.')
+      } else if (challenge && result.verified) {
+        location.assign('/venue-manager/dashboard')
+      } else if (!challenge && result.id) {
+        setChallenge({ ...result, phone: body.phone })
+      } else {
+        setNotice('Unexpected response. Please try again.')
+      }
+    } catch {
+      setNotice('Unable to reach the server. Please try again.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -34,24 +69,38 @@ export default function AuthPage({ mode }) {
           ))}
         </nav>
       )}
-      <form className="mt-7 grid gap-5 text-sm font-semibold" onSubmit={handleSubmit}>
+      <form key={challenge ? 'verify' : 'details'} className="mt-7 grid gap-5 text-sm font-semibold" onSubmit={handleSubmit}>
+        {challenge ? (
+          <>
+            <label>Enter the OTP sent to {challenge.phone}
+              <input className="field" name="code" inputMode="numeric" autoComplete="one-time-code"
+                required pattern="[0-9]{4,8}" maxLength={8} title="Enter 4 to 8 digits" autoFocus />
+            </label>
+            {challenge.demoCode && <p>Test OTP {challenge.demoCode}</p>}
+            <button type="button" disabled={busy} onClick={() => {
+              setChallenge(null)
+              setNotice('')
+            }}>Back to request a new OTP</button>
+          </>
+        ) : <>
         {signup && (
           <label>Full name
-            <input className="field" autoComplete="name" required pattern=".*\S.*" maxLength={100} placeholder="Enter your full name" />
+            <input name="name" className="field" autoComplete="name" required pattern=".*\S.*" maxLength={100} placeholder="Enter your full name" />
           </label>
         )}
         <label>Mobile number
-          <input className="field" type="tel" autoComplete="tel-national" inputMode="numeric" required
+          <input name="phone" className="field" type="tel" autoComplete="tel-national" inputMode="numeric" required
             pattern="[0-9]{10}" title="Enter a 10-digit mobile number" placeholder="Enter your 10-digit number" />
         </label>
         {!reset && <PasswordField signup={signup} />}
         {mode === 'login' && (
           <label className="flex items-center gap-2 font-normal text-slate-600">
-            <input className="size-4 accent-green-700" type="checkbox" /> Keep me signed in
+            <input name="remember" className="size-4 accent-green-700" type="checkbox" /> Keep me signed in
           </label>
         )}
-        <button type="submit" className="flex h-14 items-center justify-between rounded-xl bg-linear-to-r from-[#009f43] to-[#008b31] px-5 text-base text-white shadow-lg shadow-green-700/20 hover:brightness-90">
-          {action}<span className="text-3xl font-normal" aria-hidden="true">→</span>
+        </>}
+        <button type="submit" disabled={busy} className="flex h-14 items-center justify-between rounded-xl bg-linear-to-r from-[#009f43] to-[#008b31] px-5 text-base text-white shadow-lg shadow-green-700/20 hover:brightness-90 disabled:opacity-60">
+          {busy ? 'Please wait…' : challenge ? 'Verify OTP' : action}<span className="text-3xl font-normal" aria-hidden="true">→</span>
         </button>
       </form>
       <p role="status" className="my-4 text-sm text-red-800">{notice}</p>
