@@ -94,9 +94,12 @@ export default function AuthPage({ mode }) {
         </label>
         {!reset && <PasswordField signup={signup} />}
         {mode === 'login' && (
-          <label className="flex items-center gap-2 font-normal text-slate-600">
-            <input name="remember" className="size-4 accent-green-700" type="checkbox" /> Keep me signed in
-          </label>
+          <div className="-mt-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <label className="flex items-center gap-2 font-normal text-slate-600">
+              <input name="remember" className="size-4 accent-green-700" type="checkbox" /> Keep me signed in
+            </label>
+            <a href="#reset">Forgot password?</a>
+          </div>
         )}
         </>}
         <button type="submit" disabled={busy} className="flex h-14 items-center justify-between rounded-xl bg-linear-to-r from-[#009f43] to-[#008b31] px-5 text-base text-white shadow-lg shadow-green-700/20 hover:brightness-90 disabled:opacity-60">

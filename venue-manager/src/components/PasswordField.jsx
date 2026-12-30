@@ -4,10 +4,7 @@ export default function PasswordField({ signup }) {
   const [visible, setVisible] = useState(false)
   return (
     <div>
-      <div className="flex justify-between">
-        <label htmlFor="password">Password</label>
-        {!signup && <a href="#reset">Forgot password?</a>}
-      </div>
+      <label htmlFor="password">Password</label>
       <div className="relative">
         <input id="password" name="password" className="field pr-14" required
           type={visible ? 'text' : 'password'}
