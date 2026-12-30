@@ -22,7 +22,7 @@ export default function Operations({ page }) {
       <>
         <section className="card scanner">
           <ScanLine size={96} />
-          <h2>Demo QR check-in</h2>
+          <h2>Booking check-in</h2>
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -39,7 +39,7 @@ export default function Operations({ page }) {
                     ? 'Booking cancelled'
                     : match.status === 'Checked in'
                       ? 'Already checked in'
-                      : 'Demo reference verified',
+                      : 'Reference found',
               )
             }}
           >
@@ -56,17 +56,11 @@ export default function Operations({ page }) {
               {booking.time}
             </p>
           )}
-          {result === 'Demo reference verified' && (
+          {result === 'Reference found' && (
             <button
               className="primary"
-              onClick={() => {
-                const entry = { ...booking, status: 'Checked in' }
-                save(
-                  'bookings',
-                  data.bookings.map((b) => (b === booking ? entry : b)),
-                )
-                save('check-in', [...data['check-in'], entry])
-                setResult('Demo check-in recorded')
+              onClick={async () => {
+                if (await save('check-in', { id: booking.id })) setResult('Check-in recorded')
               }}
             >
               Check in
@@ -109,7 +103,7 @@ export default function Operations({ page }) {
         String(Math.floor(n / 60)).padStart(2, '0') +
         ':' +
         String(n % 60).padStart(2, '0')
-      const key = selected?.facility + date + time
+      const key = selected?.id + date + time
       const maintenance = data.maintenance.some(
         (m) =>
           m.facility === selected?.facility &&
@@ -127,7 +121,8 @@ export default function Operations({ page }) {
           minutes(b.time) < n + duration &&
           minutes(b.time) + 60 > n,
       )
-      const blocked = data.slots.includes(key)
+      const blocked = Array.from({ length: duration / 30 }, (_, j) => n + j * 30)
+        .some(t => data.slots.includes(selected?.id + ':' + date + ':' + t))
       const status = booked
         ? booked.payment === 'Pending'
           ? 'Reserved'
@@ -141,12 +136,7 @@ export default function Operations({ page }) {
           disabled={!!booked || maintenance}
           className={'card ' + status}
           onClick={() =>
-            save(
-              'slots',
-              blocked
-                ? data.slots.filter((k) => k !== key)
-                : [...data.slots, key],
-            )
+            save('slots', { facilityId: selected.id, date, time, duration })
           }
         >
           <strong>{time}</strong>
@@ -194,16 +184,8 @@ export default function Operations({ page }) {
             ))}
           </select>
         ) : (
-          <select
-            aria-label="Slot duration"
-            value={duration}
-            onChange={(e) => setDuration(+e.target.value)}
-          >
-            {[30, 60, 90, 120].map((n) => (
-              <option key={n} value={n}>
-                {n} minutes
-              </option>
-            ))}
+          <select aria-label="Slot duration" value={duration} onChange={e => setDuration(+e.target.value)}>
+            {[30, 60, 90, 120].map(n => <option key={n} value={n}>{n} minutes</option>)}
           </select>
         )}
       </div>
@@ -246,7 +228,7 @@ export default function Operations({ page }) {
         </div>
       ) : !selected ? (
         'No facilities'
-      ) : schedule?.status === 'Closed' || schedule?.holiday === date ? (
+      ) : schedule?.status === 'Closed' || data['operating-hours'].some(h => h.branch === selected.branch && h.holiday === date) ? (
         'Closed for this date'
       ) : (
         <div className="stats">{slots}</div>

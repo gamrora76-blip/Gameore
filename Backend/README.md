@@ -58,3 +58,23 @@ Only numbers listed in ADMIN_PHONES can use admin signup or login. Existing
 customer accounts with authorized numbers can log in directly. Test OTP mode
 disables admin access. The portal uses POST /api/admin/auth/otp, /verify and
 /logout under the same prefix, and GET /api/admin/me to restore the session.
+
+### Manager workspace
+
+Open http://127.0.0.1:3000/venue-manager/login after building the frontend.
+The server serves client-side routes under /venue-manager/. The Vite dev server
+also proxies /api to port 3000.
+
+- GET /api/venue-manager/workspace returns the signed-in manager's dashboard data and version.
+- POST /api/venue-manager/workspace accepts a version, page and item. Include the
+  item id when editing a record. Reload after a 409 conflict. The server chooses
+  the owner from the session. Each workspace is embedded in its manager account
+  and limited to 12 MB including images.
+- POST /api/venue-manager/settings/password accepts currentPassword and newPassword.
+
+Venue, branch and facility names are unique within each manager workspace and
+cannot be renamed after creation. New and edited venues await approval.
+Manual bookings last 60 minutes, use a manager-entered amount and start with
+payment pending. Pricing rules are stored separately. Check-in uses a booking
+reference on the booking date in India. This workspace does not yet synchronize
+with the customer booking flow, admin approvals, payment gateways or reviews.

@@ -152,10 +152,26 @@ export default function Dashboard() {
   const upcoming = active
     .filter((b) => b.date > today)
     .sort((a, b) => a.date.localeCompare(b.date))
-  const facilities = data.facilities.filter(
+  const enabled = data.facilities.filter(
     (f) => visible(f) && f.status === 'Active',
-  ).length
-  const free = Math.max(0, facilities * 16 - daily.length)
+  )
+  const facilities = enabled.length
+  const minutes = t => Number(t.slice(0,2)) * 60 + Number(t.slice(3))
+  const weekday = new Date().toLocaleDateString('en', { weekday: 'long' })
+  let free = 0
+  for (const f of enabled) {
+    const hours = data['operating-hours'].filter(h => h.branch === f.branch)
+    const schedule = hours.find(h => h.day === weekday)
+    if (schedule?.status === 'Closed' || hours.some(h => h.holiday === today) ||
+        !data.branches.some(b => b.branch === f.branch && b.status === 'Active')) continue
+    for (let t = minutes(schedule?.open || '06:00'); t + 60 <= minutes(schedule?.close || '22:00'); t += 60) {
+      const stamp = n => today + 'T' + String(Math.floor(n / 60)).padStart(2,'0') + ':' + String(n % 60).padStart(2,'0')
+      if (daily.some(b => b.facility === f.facility && Math.abs(minutes(b.time) - t) < 60)) continue
+      if ([t,t+30].some(n => data.slots.includes(f.id + ':' + today + ':' + n))) continue
+      if (data.maintenance.some(m => m.facility === f.facility && m.status !== 'Completed' && m.start < stamp(t+60) && m.end > stamp(t))) continue
+      free++
+    }
+  }
   const stats = [
     ['Total venues', data.venues.filter(visible).length, 'Building2'],
     ['Total branches', data.branches.filter(visible).length, 'MapPin'],

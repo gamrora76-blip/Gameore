@@ -8,6 +8,7 @@ import manager from './venue-manager/routes.js'
 
 export function createApp(users, env, transport = fetch, isReady = () => true) {
   const app = express()
+  const parseJson = express.json({ limit: '4kb' })
   app.disable('x-powered-by')
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store')
@@ -15,8 +16,10 @@ export function createApp(users, env, transport = fetch, isReady = () => true) {
     if (req.method === 'POST' && !req.is('application/json')) {
       return res.status(415).json({ error: 'Expected JSON.' })
     }
-    next()
-  }, express.json({ limit: '4kb' }))
+    if (req.method === 'POST' && req.get('Sec-Fetch-Site') === 'cross-site') return res.sendStatus(403)
+    if (req.path === '/venue-manager/workspace') return next()
+    parseJson(req, res, next)
+  })
 
   const auth = authRoutes(users, env, transport)
   const signedIn = authenticate(users, env)
@@ -27,13 +30,15 @@ export function createApp(users, env, transport = fetch, isReady = () => true) {
   app.use('/api/admin/auth', authRoutes(users, env, transport, 'admin'))
   app.use('/api/admin', signedIn, admin)
   app.use('/api/venue-manager/auth', authRoutes(users, env, transport, 'venue-manager'))
-  app.use('/api/venue-manager', signedIn, manager)
+  app.use('/api/venue-manager', signedIn, manager(users))
   app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown endpoint.' }))
 
   const adminRoot = fileURLToPath(new URL('../../admin/public/', import.meta.url))
   app.use('/admin', express.static(adminRoot))
   app.get(['/admin/login', '/admin/signup'], (req, res) => res.sendFile('index.html', { root: adminRoot }))
-  app.use('/venue-manager', express.static(fileURLToPath(new URL('../../venue-manager/dist/', import.meta.url))))
+  const managerRoot = fileURLToPath(new URL('../../venue-manager/dist/', import.meta.url))
+  app.use('/venue-manager', express.static(managerRoot))
+  app.get('/venue-manager/:page', (req, res) => res.sendFile('index.html', { root: managerRoot }))
   app.use(express.static(fileURLToPath(new URL('../../customer/dist/', import.meta.url))))
   app.use((err, req, res, next) => {
     if (err.status === 400 || err.status === 413) return res.status(err.status).json({ error: 'Invalid request.' })

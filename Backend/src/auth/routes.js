@@ -74,8 +74,8 @@ export function authRoutes(users, env, transport, portal = 'customer') {
       const value = token()
       const session = { hash: digest(value), expires: new Date(Date.now() + item.duration) }
       if (item.name) {
-        const profile = manager ? { role: 'venue-manager', phone: item.phone, ...item.credentials } : {}
-        await users.insertOne({ _id: item.accountId, name: item.name, session, ...profile })
+        const profile = manager ? { phone: item.phone, ...item.credentials } : {}
+        await users.insertOne({ _id: item.accountId, name: item.name, role: portal, session, ...profile })
       } else {
         const filter = { _id: item.accountId }
         if (manager) Object.assign(filter, { role: 'venue-manager', passwordHash: item.previousHash })

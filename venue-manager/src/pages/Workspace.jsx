@@ -1,11 +1,11 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
-import { today, dateAt } from '../data'
+import { today, dateAt, service } from '../data'
 import { Stats, Charts, money, revenue } from './Dashboard'
 import Operations from './Operations'
 
 const fields = {
-  bookings: 'customer venue branch facility date time amount payment',
+  bookings: 'customer venue branch facility date time amount',
   venues: 'venue description address contact image',
   branches: 'venue branch address contact status',
   facilities:
@@ -17,7 +17,7 @@ const fields = {
   settings: 'bookings payments cancellations maintenance language',
 }
 const choices = {
-  payment: ['Pending', 'Paid'],
+  day: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
   branches: ['Active', 'Inactive'],
   facilities: ['Active', 'Unavailable'],
   maintenance: ['Scheduled', 'In progress', 'Completed'],
@@ -120,30 +120,15 @@ function Editor({ page, row, submit }) {
           : {}),
     })
   }
-  function save(e) {
+  async function save(e) {
     e.preventDefault()
     if (draft.start >= draft.end || draft.open >= draft.close)
       return setError('End time must follow start time.')
-    if (page === 'bookings') {
-      if (
-        data.bookings.some(
-          (b) =>
-            b.status !== 'Cancelled' &&
-            b.facility === draft.facility &&
-            b.date === draft.date &&
-            b.time === draft.time,
-        )
-      )
-        return setError('This slot is already booked.')
-      draft.sport = data.facilities.find(
-        (f) => f.facility === draft.facility,
-      )?.sport
-      draft.id = 'GB' + (1024 + data.bookings.length)
-      draft.status = 'Confirmed'
+    try {
+      await submit(draft)
+    } catch (err) {
+      setError(err.message)
     }
-    if (page === 'venues' && !row.status) draft.status = 'Pending'
-    if (page === 'maintenance') draft.blocked = draft.start + ' to ' + draft.end
-    submit(draft)
   }
   return (
     <form onSubmit={save}>
@@ -185,7 +170,7 @@ function Editor({ page, row, submit }) {
               <>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp"
                   onChange={(e) => {
                     const file = e.target.files[0]
                     if (!file) return
@@ -200,6 +185,7 @@ function Editor({ page, row, submit }) {
               </>
             ) : options ? (
               <select
+                disabled={!!row.id && ["venue","branch","facility"].includes(key)}
                 required
                 value={draft[key] || ''}
                 onChange={(e) => change(key, e.target.value)}
@@ -212,6 +198,8 @@ function Editor({ page, row, submit }) {
             ) : (
               <input
                 required={key !== 'holiday'}
+                readOnly={key === 'phone' || (!!row.id && ['venue','branch','facility'].includes(key))}
+                step={key === 'amount' ? '0.01' : undefined}
                 min={key === 'capacity' ? 1 : 0}
                 type={type}
                 value={draft[key] ?? ''}
@@ -264,7 +252,7 @@ export default function Workspace({ page }) {
         (!to || r.date <= to),
     )
   const columns = Object.keys(source[0] || {}).filter(
-    (k) => !['image', 'description', 'blocked'].includes(k),
+    (k) => !(k === 'id' && page !== 'bookings') && !['image', 'description', 'blocked','updatedAt'].includes(k),
   )
   function open(row, edit = false) {
     setSelected(row)
@@ -450,12 +438,17 @@ export default function Workspace({ page }) {
           </button>
           {page === 'settings' && (
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault()
-                e.currentTarget.reset()
-                setSelected({
-                  message: 'Password changes require the account API.',
-                })
+                const form = e.currentTarget
+                try {
+                  await service.password(Object.fromEntries(new FormData(form)))
+                  form.reset()
+                  setSelected({ message: 'Password updated.' })
+                } catch (err) {
+                  setSelected({ message: err.message })
+                }
+                setEditing(false)
                 dialog.current.showModal()
               }}
             >
@@ -465,13 +458,14 @@ export default function Workspace({ page }) {
                   {k}
                   <input
                     required
+                    name={k === 'Current password' ? 'currentPassword' : 'newPassword'}
                     type="password"
                     minLength={8}
                     maxLength={128}
                   />
                 </label>
               ))}
-              <button className="primary">Request change</button>
+              <button className="primary">Change password</button>
             </form>
           )}
         </section>
@@ -488,11 +482,8 @@ export default function Workspace({ page }) {
             <Editor
               page={page}
               row={selected}
-              submit={(draft) => {
-                const next = source.includes(selected)
-                  ? source.map((r) => (r === selected ? draft : r))
-                  : [...source, draft]
-                save(page, next)
+              submit={async (draft) => {
+                await save(page, draft, true)
                 dialog.current.close()
               }}
             />
@@ -507,7 +498,7 @@ export default function Workspace({ page }) {
                   </p>
                 ),
               )}
-              {editable && page !== 'bookings' && (
+              {editable && !selected.message && page !== 'bookings' && (
                 <button className="primary" onClick={() => setEditing(true)}>
                   Edit
                 </button>
@@ -516,17 +507,7 @@ export default function Workspace({ page }) {
                 <button
                   className="primary"
                   onClick={() => {
-                    save(
-                      page,
-                      source.map((r) =>
-                        r === selected
-                          ? {
-                              ...r,
-                              status: r.status === 'Read' ? 'Unread' : 'Read',
-                            }
-                          : r,
-                      ),
-                    )
+                    save(page, selected)
                     dialog.current.close()
                   }}
                 >

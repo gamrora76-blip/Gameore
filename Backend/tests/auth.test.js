@@ -55,6 +55,7 @@ test(demo ? 'demo authentication' : 'MSG91 authentication', async t => {
     await api('auth/verify', proof, 400)
     await api('admin/auth/verify', { ...proof, code: '000000' }, 400)
     await api('admin/auth/verify', proof)
+    assert.equal(user.role, 'admin')
     assert.equal((await api('admin/me')).isAdmin, true)
     await api('admin/auth/logout', {}, 204)
     await api('admin/me', undefined, 401)
@@ -65,7 +66,7 @@ test(demo ? 'demo authentication' : 'MSG91 authentication', async t => {
     user = undefined
   }
   const issue = async () => {
-    const { id, demoCode } = await api('otp', details)
+    const { id, demoCode } = await api('otp', { ...details, role: 'admin' })
     assert.equal(Boolean(demoCode), demo)
     return { id, code: demoCode || "123456" }
   }
@@ -76,6 +77,7 @@ test(demo ? 'demo authentication' : 'MSG91 authentication', async t => {
   const current = await issue()
   await api('verify', old, 400)
   await api('verify', current)
+  assert.equal(user.role, 'customer')
   await api('verify', current, 400)
   assert.equal((await api('me')).name, 'Sam')
   assert.equal((await api('me')).isAdmin, !demo)

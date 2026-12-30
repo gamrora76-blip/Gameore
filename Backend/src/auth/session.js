@@ -20,6 +20,7 @@ export function authenticate(users, env) {
     const user = await users.findOne({ 'session.hash': sessionHash(req), 'session.expires': { $gt: new Date() } })
     if (!user) return res.status(401).json({ error: 'Log in first.' })
     const live = env.MSG91_TEST_MODE !== 'true'
+    req.account = user
     req.user = {
       name: user.name,
       phone: user.phone ?? user._id,

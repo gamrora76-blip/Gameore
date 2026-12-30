@@ -117,16 +117,9 @@ function Layout() {
   const menu = useRef(null)
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/venue-manager/me', { signal: controller.signal })
-      .then(async (response) => {
-        if (response.status === 401 || response.status === 403)
-          return location.replace('/venue-manager/login')
-        if (!response.ok) throw Error()
-        const user = await response.json()
-        const mock = await service.load()
-        Object.assign(mock.profile[0], { name: user.name, phone: user.phone })
-        setData(mock)
-      })
+    service.load().then(result => {
+      if (!controller.signal.aborted) setData(result)
+    })
       .catch(() => {
         if (!controller.signal.aborted)
           setError('Session unavailable. Reload to retry.')
@@ -167,9 +160,16 @@ function Layout() {
   const visible = (row) =>
     (!venue || !row.venue || row.venue === venue) &&
     (!branch || !row.branch || row.branch === branch)
-  async function save(page, rows) {
-    setData(await service.save(data, page, rows))
-    setNotice('Changes saved for this session')
+  async function save(page, item, inDialog = false) {
+    try {
+      setData(await service.save(data.version, page, item))
+      setNotice('Changes saved')
+      return true
+    } catch (err) {
+      if (inDialog) throw err
+      setNotice(err.message)
+      return false
+    }
   }
   const title = pages.find(([path]) => pathname === '/' + path)?.[1]
   return (
@@ -269,7 +269,7 @@ function Layout() {
         <article>
           <div className="line">
             <h1>{title}</h1>
-            <span className="muted">Demo workspace</span>
+            <span className="muted">Venue workspace</span>
           </div>
           <Outlet context={{ data, save, visible, venue, branch }} />
         </article>
@@ -281,7 +281,7 @@ function Layout() {
       )}
       <dialog ref={dialog}>
         <h2>Log out of Gameora?</h2>
-        <p>Unsaved demo changes will be lost.</p>
+        <p>You will need to sign in again.</p>
         {error && <p role="alert">{error}</p>}
         <div className="line">
           <button onClick={() => dialog.current.close()}>Cancel</button>

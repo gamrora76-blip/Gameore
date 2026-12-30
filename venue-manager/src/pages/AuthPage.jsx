@@ -4,7 +4,7 @@ import PasswordField from '../components/PasswordField'
 const pages = {
   login: ['Welcome back', 'Sign in to pick up where you left off.', 'Send login OTP'],
   signup: ['Create account', 'Sign up to manage your venue on Gameora.', 'Send signup OTP'],
-  reset: ['Reset password', 'Enter your registered mobile number.', 'Send reset OTP'],
+  reset: ['Reset password', 'Enter your registered mobile number and new password.', 'Send reset OTP'],
 }
 
 export default function AuthPage({ mode }) {
@@ -18,10 +18,6 @@ export default function AuthPage({ mode }) {
   async function handleSubmit(event) {
     event.preventDefault()
     if (busy) return
-    if (reset) {
-      setNotice('SMS verification is not connected yet. No OTP was sent.')
-      return
-    }
     const fields = new FormData(event.currentTarget)
     const body = challenge
       ? { id: challenge.id, code: fields.get('code') }
@@ -92,7 +88,7 @@ export default function AuthPage({ mode }) {
           <input name="phone" className="field" type="tel" autoComplete="tel-national" inputMode="numeric" required
             pattern="[0-9]{10}" title="Enter a 10-digit mobile number" placeholder="Enter your 10-digit number" />
         </label>
-        {!reset && <PasswordField signup={signup} />}
+        <PasswordField signup={signup || reset} />
         {mode === 'login' && (
           <div className="-mt-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
             <label className="flex items-center gap-2 font-normal text-slate-600">
