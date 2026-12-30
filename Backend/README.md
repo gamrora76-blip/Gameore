@@ -59,6 +59,14 @@ customer accounts with authorized numbers can log in directly. Test OTP mode
 disables admin access. The portal uses POST /api/admin/auth/otp, /verify and
 /logout under the same prefix, and GET /api/admin/me to restore the session.
 
+GET /api/admin/dashboard returns venue applications, bookings for the last 180 days
+and the signed-in admin's preferred report period. POST /api/admin/preferences
+accepts days of 7, 30 or 90. POST /api/admin/venues/:id/review accepts status
+Approved or Rejected and the displayed workspace version. This updates the
+manager's venue and notifications together. Refresh after a 409 conflict.
+
+Refunds and commissions are read-only. Only recorded amounts count toward reports.
+
 ### Manager workspace
 
 Open http://127.0.0.1:3000/venue-manager/login after building the frontend.
@@ -77,4 +85,4 @@ cannot be renamed after creation. New and edited venues await approval.
 Manual bookings last 60 minutes, use a manager-entered amount and start with
 payment pending. Pricing rules are stored separately. Check-in uses a booking
 reference on the booking date in India. This workspace does not yet synchronize
-with the customer booking flow, admin approvals, payment gateways or reviews.
+with the customer booking flow, payment gateways or reviews.

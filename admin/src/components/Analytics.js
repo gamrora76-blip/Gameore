@@ -1,5 +1,5 @@
 ﻿import {createElement as h, useState} from "react";
-import {money,number,sports,colors,sum} from "../data.js";
+import {money,number,colors,sum} from "../data.js";
 
 export const box=(className,...children)=>h("div",{className},...children);
 export const button=(label,onClick,className="",props={})=>h("button",{className,onClick,...props},label);
@@ -22,9 +22,11 @@ export function Revenue({rows,days}) {
   const values=Array.from({length:count},(_,i)=>{
     const start=(count-i-1)*days/count;
     const group=rows.filter(r=>r.day>=start && r.day<start+days/count);
-    return {value:sum(group,key),label:dateLabel(group[0].date)};
+    const date=new Date();
+    date.setDate(date.getDate()-start);
+    return {value:sum(group,key),label:dateLabel(date)};
   });
-  const max=Math.ceil(Math.max(...values.map(v=>v.value))/4000)*4000;
+  const max=Math.ceil(Math.max(...values.map(v=>v.value))/4000)*4000 || 4000;
   const points=values.map(({value},i)=>[i*600/(count-1),180-value/max*180]);
   const line=points.map(([x,y],i)=>i?'C'+(x-300/(count-1))+' '+points[i-1][1]+' '+(x-300/(count-1))+' '+y+' '+x+' '+y:'M0 '+y).join(' ');
   return box("panel revenue",
@@ -45,12 +47,14 @@ export function Revenue({rows,days}) {
 }
 
 export function Popular({rows}) {
+  if(!rows.length) return box("panel popular",heading("Popular sports"),box("empty","No bookings in this period."));
+  const sports=[...new Set(rows.map(r=>r.sport))];
   let p=0;
   const stats=sports.map((name,i)=>{
     const n=rows.filter(r=>r.sport===name).length;
     const start=p;
     p+=100*n/rows.length;
-    return {name,color:colors[i],arc:colors[i]+" "+start+"% "+p+"%",share:Math.round(p)-Math.round(start)};
+    return {name,color:colors[i%colors.length],arc:colors[i%colors.length]+" "+start+"% "+p+"%",share:Math.round(p)-Math.round(start)};
   });
   return box("panel popular",heading("Popular sports"),
     box("ringWrap",h("div",{className:"ring",style:{background:"conic-gradient("+stats.map(s=>s.arc).join(",")+")"}},
