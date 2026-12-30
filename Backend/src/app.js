@@ -26,7 +26,7 @@ export function createApp(users, env, transport = fetch, isReady = () => true) {
   app.use('/api/auth', auth)
   app.use('/api', auth)
   app.get('/api/me', signedIn, (req, res) => res.json(req.user))
-  app.use('/api/customer', signedIn, customer)
+  app.use('/api/customer', signedIn, customer(users))
   app.use('/api/admin/auth', authRoutes(users, env, transport, 'admin'))
   app.use('/api/admin', signedIn, admin(users))
   app.use('/api/venue-manager/auth', authRoutes(users, env, transport, 'venue-manager'))

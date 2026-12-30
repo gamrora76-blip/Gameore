@@ -109,19 +109,21 @@ function Editor({ page, row, submit }) {
   const { data, venue, branch } = useOutletContext()
   const [draft, setDraft] = useState({ venue, branch, ...row })
   const [error, setError] = useState('')
+  const [reading, setReading] = useState(false)
   function change(key, value) {
-    setDraft({
-      ...draft,
+    setDraft(previous => ({
+      ...previous,
       [key]: value,
       ...(key === 'venue'
         ? { branch: '', facility: '' }
         : key === 'branch'
           ? { facility: '' }
           : {}),
-    })
+    }))
   }
   async function save(e) {
     e.preventDefault()
+    if (reading) return
     if (draft.start >= draft.end || draft.open >= draft.close)
       return setError('End time must follow start time.')
     try {
@@ -170,14 +172,21 @@ function Editor({ page, row, submit }) {
               <>
                 <input
                   type="file"
+                  disabled={reading}
                   accept="image/png,image/jpeg,image/webp"
                   onChange={(e) => {
                     const file = e.target.files[0]
                     if (!file) return
-                    if (file.size > 5000000 || !file.type.startsWith('image/'))
-                      return setError('Choose an image under 5 MB.')
+                    if (file.size > 15_000_000 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+                      e.target.value = ''
+                      return setError('Choose a PNG, JPEG or WebP up to 15 MB.')
+                    }
+                    setError('')
+                    setReading(true)
                     const reader = new FileReader()
                     reader.onload = () => change(key, reader.result)
+                    reader.onerror = () => setError('Could not read the selected image.')
+                    reader.onloadend = () => setReading(false)
                     reader.readAsDataURL(file)
                   }}
                 />
@@ -220,7 +229,7 @@ function Editor({ page, row, submit }) {
         </p>
       )}
       {error && <p role="alert">{error}</p>}
-      <button className="primary">Save changes</button>
+      <button className="primary" disabled={reading}>{reading ? "Reading photo..." : "Save changes"}</button>
     </form>
   )
 }

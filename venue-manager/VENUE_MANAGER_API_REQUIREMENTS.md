@@ -70,7 +70,7 @@ Return 400 for invalid input, 401 for an expired session, 403 for forbidden acce
 
 ## Image uploads
 
-POST /uploads as multipart/form-data with file and purpose (venue, facility or profile). Accept JPEG, PNG and WebP up to 5 MB. Verify file signatures, decode and re-encode images, strip metadata and enforce ownership. Return imageId, url, width and height. Reference the image ID in subsequent JSON writes. Local preview data URLs are temporary.
+POST /uploads as multipart/form-data with file and purpose (venue, facility or profile). Accept JPEG, PNG and WebP up to 15 MB. Verify file signatures, decode and re-encode images, strip metadata and enforce ownership. Return imageId, url, width and height. Reference the image ID in subsequent JSON writes. Local preview data URLs are temporary.
 
 ## Frontend integration
 

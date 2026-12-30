@@ -77,12 +77,29 @@ also proxies /api to port 3000.
 - POST /api/venue-manager/workspace accepts a version, page and item. Include the
   item id when editing a record. Reload after a 409 conflict. The server chooses
   the owner from the session. Each workspace is embedded in its manager account
-  and limited to 12 MB including images.
+  and limited to 12 MB. New venue, facility and profile photos are stored separately
+  in MongoDB and can be PNG, JPEG or WebP up to 15 MB (15,000,000 bytes) each.
 - POST /api/venue-manager/settings/password accepts currentPassword and newPassword.
 
 Venue, branch and facility names are unique within each manager workspace and
 cannot be renamed after creation. New and edited venues await approval.
 Manual bookings last 60 minutes, use a manager-entered amount and start with
 payment pending. Pricing rules are stored separately. Check-in uses a booking
-reference on the booking date in India. This workspace does not yet synchronize
-with the customer booking flow, payment gateways or reviews.
+reference on the booking date in India. Refresh the manager dashboard to see new customer bookings.
+
+### Customer portal
+
+Build with npm --prefix customer run build. Open http://127.0.0.1:3000/.
+The dashboard uses GET /api/customer/dashboard. Approved venues appear even before branches or facilities are configured.
+Booking requires an active branch, an active facility and a matching price. Saving a heart uses POST
+/api/customer/facilities/:id/saved with a boolean saved field.
+
+GET /api/customer/facilities/:id/slots?date=YYYY-MM-DD lists priced one-hour
+slots for the next seven days starting tomorrow in India. A price must cover
+the whole hour. Promotion takes priority over Weekend, Peak and Base, in that
+order. Weekend only applies on Saturday and Sunday. Holiday overrides are
+excluded until there is a holiday pricing calendar. Closed dates stay blocked.
+
+POST /api/customer/facilities/:id/bookings accepts date, time and the displayed
+price. The server checks availability, rate and workspace version. A successful
+booking is confirmed with payment pending. No payment or refund is processed.

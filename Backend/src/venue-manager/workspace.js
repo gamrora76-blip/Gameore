@@ -47,6 +47,14 @@ function available(data, facility, date, time, duration = 60) {
     b.status !== 'Cancelled' && minutes(b.time) < start + duration && minutes(b.time) + 60 > start), 'Slot already reserved.')
 }
 
+export function checkSlot(data, facility, date, time) {
+  available(data, facility, date, time)
+  const start = date + 'T' + time
+  const end = new Date(Date.parse(start + 'Z') + 3600000).toISOString().slice(0,16)
+  check(!([0,30].some(offset => data.slots.includes(facility.id + ':' + date + ':' + (minutes(time) + offset)))) &&
+    !data.maintenance.some(m => m.facility === facility.facility && m.status !== 'Completed' && m.start < end && m.end > start), 'Slot blocked.')
+}
+
 export function change(data, page, item) {
   check(item && typeof item === 'object' && !Array.isArray(item))
   if (page === 'slots') {
@@ -91,10 +99,7 @@ export function change(data, page, item) {
     }
   }
   if (row.contact) check(/^\+?\d{7,15}$/.test(row.contact), 'Enter a valid contact number.')
-  if (item.image && ['venues', 'facilities', 'profile'].includes(page)) {
-    check(typeof item.image === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image) && item.image.length <= 6700000, 'Choose a PNG, JPEG or WebP under 5 MB.')
-    row.image = item.image
-  }
+  if (old?.image) row.image = old.image
   for (const key of ['venue','branch','facility']) {
     if (old?.[key]) check(old[key] === row[key], 'Linked names cannot be changed.')
   }
@@ -133,11 +138,7 @@ export function change(data, page, item) {
       break
     case 'bookings': {
       check(!old && branch.status === 'Active' && facility.status === 'Active', 'Facility unavailable.')
-      available(data, facility, row.date, row.time)
-      const start = row.date + 'T' + row.time
-      const end = new Date(Date.parse(start + 'Z') + 3600000).toISOString().slice(0,16)
-      check(!([0,30].some(offset => data.slots.includes(facility.id + ':' + row.date + ':' + (minutes(row.time) + offset)))) &&
-        !data.maintenance.some(m => m.facility === row.facility && m.status !== 'Completed' && m.start < end && m.end > start), 'Slot blocked.')
+      checkSlot(data, facility, row.date, row.time)
       row.id = 'GB' + randomUUID().replaceAll('-', '').slice(0,16).toUpperCase()
       row.status = 'Confirmed'
       row.payment = 'Pending'
@@ -155,4 +156,5 @@ export function change(data, page, item) {
   }
   if (old) rows[rows.indexOf(old)] = row
   else rows.push(row)
+  return row
 }
