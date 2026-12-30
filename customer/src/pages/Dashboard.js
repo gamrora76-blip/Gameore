@@ -97,9 +97,10 @@ export default function Dashboard({ player, logout }) {
           dropdown('sort','Sort by',[['Nearest','Nearest'],['Price','Lowest price'],['Rating','Highest rating']]),
           button('Reset', () => setFilters(defaults))),
         h('div', { className:'grid' }, results.map(card)),
+        !venues.length ? h('div', { className:'empty' }, 'No venues available yet.') :
         !results.length && h('div', { className:'empty' }, tab === 'Saved' && !saved.length ? 'Tap the heart on a venue to save it here.' : 'No matching venues.',
           button('Show all venues', () => { setTab('Explore'); setFilters(defaults) }))),
-      h('p', { className:'note' }, 'Demo data only. Saved venues and plans reset when you reload or log out.')),
+      h('p', { className:'note' }, 'Saved venues and plans reset when you reload or log out.')),
     h('dialog', { ref:dialog, 'aria-label':'Venue availability' }, venue && h('div', null,
       h('div', { className:'spread' }, h('h2',null,venue.name), button(icon(X), () => dialog.current.close(), { 'aria-label':'Close' })),
       h('p',null,[venue.area,venue.sport,venue.type].join(' / ')),
