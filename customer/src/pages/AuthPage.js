@@ -3,7 +3,7 @@ import { Phone, User, KeyRound, ArrowRight } from 'lucide-react'
 import Field from '../components/Field.js'
 import logo from '../assets/gameora.png'
 
-export default function AuthPage({ signup, onVerified }) {
+export default function AuthPage({ signup, onVerified, checking, serviceError, retry }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
@@ -43,7 +43,7 @@ export default function AuthPage({ signup, onVerified }) {
 
   function submit(event) {
     event.preventDefault()
-    if (busy) return
+    if (busy || checking) return
     if (!code) return issueCode()
     request('verify', { id: code.id, code: entry }, onVerified)
   }
@@ -68,7 +68,7 @@ export default function AuthPage({ signup, onVerified }) {
       onChange: e => setEntry(e.target.value.replace(/\D/g, '').slice(0, 8)) }),
     h('div', { className: 'options' },
       h('button', { type: 'button', disabled: busy, onClick: () => reset() }, 'Change number'),
-      h('button', { type: 'button', disabled: busy, onClick: issueCode }, 'Resend OTP')
+      h('button', { type: 'button', disabled: busy || checking, onClick: issueCode }, 'Resend OTP')
     )
   )
 
@@ -76,9 +76,11 @@ export default function AuthPage({ signup, onVerified }) {
     h('img', { className: 'brand', src: logo, alt: 'Gameora - Discover. Book. Play.' }),
     h('form', { onSubmit: submit, onInput: () => setError('') },
       code ? verification : details,
+      serviceError && h('div', { role: 'status', className:'connection' }, serviceError,
+        h('button', { type:'button', onClick:retry }, 'Retry now')),
       error && h('div', { role: 'alert' }, error),
-      h('button', { type: 'submit', disabled: busy, className: 'primary' },
-        code ? 'Verify & ' + action.toLowerCase() : 'Get OTP', h(ArrowRight, { size: 19 }))
+      h('button', { type: 'submit', disabled: busy || checking, className: 'primary' },
+        checking ? 'Checking connection...' : code ? 'Verify & ' + action.toLowerCase() : 'Get OTP', h(ArrowRight, { size: 19 }))
     ),
     h('footer', null, signup ? 'Already have an account? ' : "Don't have an account? ",
       h('a', { href: signup ? '#login' : '#signup' }, signup ? 'Log in' : 'Sign up'))

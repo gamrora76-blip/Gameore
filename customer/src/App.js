@@ -7,21 +7,39 @@ export default function App() {
   const [route, setRoute] = useState(location.hash)
   const [player, setPlayer] = useState(null)
   const [error, setError] = useState('')
-  async function restore() {
-    try {
-      setError('')
-      const response = await fetch('/api/customer/me')
-      if (response.status === 401) return setPlayer('')
-      if (!response.ok) throw Error()
-      const user = await response.json()
-      setPlayer(user.isVenueManager ? '' : user.name)
-      if (!user.isVenueManager) location.hash = 'dashboard'
-    } catch {
-      setError('Could not load your session.')
-    }
+  const [attempt, setAttempt] = useState(0)
+  function retry() {
+    setAttempt(value => value + 1)
   }
   useEffect(() => {
+    const controller = new AbortController()
+    let timer
+    async function restore() {
+      try {
+        const response = await fetch('/api/customer/me', {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])
+        })
+        if (!response.ok && response.status !== 401) throw Error()
+        const user = response.ok ? await response.json() : null
+        if (controller.signal.aborted) return
+        setError('')
+        const name = user && !user.isVenueManager ? user.name : ''
+        setPlayer(name)
+        if (name) location.hash = 'dashboard'
+        else if (location.hash === '#dashboard') location.hash = 'login'
+      } catch {
+        if (controller.signal.aborted) return
+        setError('Sign-in is temporarily unavailable. Retrying automatically.')
+        timer = setTimeout(restore, 10000)
+      }
+    }
     restore()
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [attempt])
+  useEffect(() => {
     const clear = () => setPlayer('')
     window.addEventListener('customer-signed-out', clear)
     return () => window.removeEventListener('customer-signed-out', clear)
@@ -37,8 +55,6 @@ export default function App() {
     document.title = (dashboard ? 'Dashboard' : signup ? 'Sign up' : 'Log in') + ' | Gameora'
   }, [signup, dashboard])
 
-  if (error) return h('div', {role:'alert'}, error, h('button', {onClick:restore}, 'Retry'))
-  if (player === null) return h('p', {role:'status'}, 'Loading...')
   if (player) return h(Dashboard, { player, async logout() {
     const response = await fetch('/api/auth/logout', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
@@ -50,6 +66,6 @@ export default function App() {
 
   return h('main', null,
     h('aside', null, h('img', { src: emblem, alt: '' })),
-    h('section', null, h(AuthPage, { key: String(signup), signup, onVerified:restore }))
+    h('section', null, h(AuthPage, { key: String(signup), signup, checking:player === null, serviceError:error, retry, onVerified() { setPlayer(null); retry() } }))
   )
 }

@@ -47,3 +47,6 @@ small { display: block; margin-top: 12px; color: #696775 }
 .options button:hover { text-decoration: underline }
 [role=alert] { margin-top: 14px; font-size: 14px; color: #b22536 }
 
+.auth .connection { margin-top:16px; padding:12px 16px; background:#fff6dc; color:#704400; border-radius:12px; font-size:14px }
+.auth .connection button { padding:6px 0 0; font:inherit; font-weight:600; text-decoration:underline }
+.auth button:disabled { opacity:.65; cursor:wait }
